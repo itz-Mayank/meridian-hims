@@ -128,30 +128,36 @@ export async function seed(db: D1Database, secrets: Record<string, string>) {
   );
   const visits: (string | number)[][] = [],
     consults: (string | number)[][] = [];
-  for (let n = -13; n <= 0; n++) {
-    const count = [12, 19, 15, 24, 17, 21, 14, 16, 23, 18, 28, 21, 26, 20][
-      n + 13
-    ];
+  for (let n = -13; n <= 7; n++) {
+    const count =
+      n > 0
+        ? 12 + ((n * 3) % 8)
+        : [12, 19, 15, 24, 17, 21, 14, 16, 23, 18, 28, 21, 26, 20][n + 13];
     for (let j = 0; j < count; j++) {
       const k = j % 6,
         id = visits.length + 1;
-      const state = n
-        ? "Completed"
-        : [
-            "Checked-in",
-            "Confirmed",
-            "Booked",
-            "Confirmed",
-            "Checked-in",
-            "Booked",
-            "Completed",
-          ][j % 7];
+      const state =
+        n > 0
+          ? j % 3
+            ? "Booked"
+            : "Confirmed"
+          : n < 0
+            ? "Completed"
+            : [
+                "Checked-in",
+                "Confirmed",
+                "Booked",
+                "Confirmed",
+                "Checked-in",
+                "Booked",
+                "Completed",
+              ][j % 7];
       visits.push([
         id,
-        ((j - 7 * n) % 96) + 1,
+        ((96 + j - 7 * n) % 96) + 1,
         k + 1,
         clinicians[k][1],
-        day(n) + "T" + slots[17 + j],
+        day(n) + "T" + slots[17 + (j % 23)],
         reasons[k],
         state,
       ]);
@@ -180,7 +186,12 @@ export async function seed(db: D1Database, secrets: Record<string, string>) {
       (i % 6) + 1,
       clinicians[i % 6][1],
       b,
-      day(-Math.floor(i / 3)) + "T07:30",
+      day(
+        -[
+          0, 0, 0, 0, 1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 4, 5, 5, 6, 6, 6, 6, 7, 8,
+          9,
+        ][i],
+      ) + "T07:30",
       "Observation",
       "Admitted",
     ]),

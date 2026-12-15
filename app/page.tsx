@@ -1219,7 +1219,7 @@ export default function App() {
               <input
                 id="lookup"
                 aria-label="Find a patient"
-                placeholder="Search patients by name, UHID or phone"
+                placeholder="Search patients…"
                 value={global}
                 onChange={(e) => lookup(e.target.value)}
               />
